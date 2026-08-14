@@ -22,9 +22,14 @@ NewLook is a full-stack AI strategy simulation platform with login, per-user sim
    - `GEMINI_API_KEY`
    - `JWT_SECRET`
    - `NODE_ENV=production`
-4. Set the build command to `npm run build`.
-5. Set the output directory to `dist`.
-6. Deploy.
+4. Add a Redis storage integration in Vercel for persistent users and simulations.
+5. Set the build command to `npm run build`.
+6. Set the output directory to `dist`.
+7. Deploy.
+
+## One-Link Deployment
+
+After deployment, Vercel gives you one public URL. That is the link you can open from any device to use NewLook.
 
 ## Notes
 
