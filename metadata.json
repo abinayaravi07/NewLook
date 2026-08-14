@@ -1,0 +1,6 @@
+{
+  "name": "NewLook",
+  "description": "AI Strategy Simulation Platform - Stress-test business ideas with a virtual AI review board.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
