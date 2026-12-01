@@ -30,7 +30,7 @@ NewLook is a full-stack, real-time AI strategy simulation platform with authenti
 ## Build, Test & Production Run
 
 ```bash
-npm run lint     # TypeScript typecheck
+npm run lint     # JavaScript syntax check
 npm test         # Automated API & streaming integration tests
 npm run build    # Build production frontend to dist/
 npm start        # Run production Express server + built frontend
