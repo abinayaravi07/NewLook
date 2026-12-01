@@ -1,30 +1,26 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { verifyToken } from './_lib/auth';
+import { authenticateHeader } from './_lib/auth';
 import { runSimulation } from './_lib/simulate';
-
-function isAuthorized(req: VercelRequest) {
-  const auth = req.headers.authorization;
-  if (!auth || !auth.startsWith('Bearer ')) return false;
-  try {
-    verifyToken(auth.slice(7));
-    return true;
-  } catch {
-    return false;
-  }
-}
+import { loadUserMemories } from './_lib/storage';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  if (!isAuthorized(req)) {
+  const payload = authenticateHeader(req.headers.authorization);
+  const { idea, audience, industry, goal, selectedPersonas, personaDetails, apiKeyOverride, model, demo } = req.body || {};
+
+  if (!payload && !demo) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
   try {
-    const { idea, audience, industry, goal, selectedPersonas } = req.body || {};
-    if (!idea) return res.status(400).json({ error: 'Idea description is required' });
+    if (!idea || !String(idea).trim()) {
+      return res.status(400).json({ error: 'Idea description is required' });
+    }
+
+    const memoryContext = payload ? await loadUserMemories(String(payload.id)) : [];
 
     const simulationData = await runSimulation({
       idea: String(idea),
@@ -32,6 +28,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       industry: industry ? String(industry) : undefined,
       goal: goal ? String(goal) : undefined,
       selectedPersonas: Array.isArray(selectedPersonas) ? selectedPersonas.map(String) : undefined,
+      personaDetails: Array.isArray(personaDetails) ? personaDetails : undefined,
+      memoryContext,
+      apiKeyOverride: payload && apiKeyOverride ? String(apiKeyOverride) : undefined,
+      model: model ? String(model) : undefined,
     });
 
     return res.json({ success: true, simulationData });

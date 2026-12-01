@@ -1,17 +1,25 @@
-export type ViewMode = 
-  | 'landing' 
-  | 'dashboard' 
+export type ViewMode =
+  | 'landing'
+  | 'dashboard'
   | 'login'
   | 'register'
-  | 'step1-idea' 
-  | 'step2-board' 
-  | 'live-simulation' 
-  | 'sentiment' 
-  | 'report' 
-  | 'board-members' 
-  | 'memory-bank' 
-  | 'history' 
+  | 'step1-idea'
+  | 'step2-board'
+  | 'live-simulation'
+  | 'sentiment'
+  | 'report'
+  | 'board-members'
+  | 'memory-bank'
+  | 'history'
   | 'settings';
+
+export interface UserProfile {
+  id: number | string;
+  email: string;
+  name: string;
+  avatarUrl?: string;
+  preferredModel?: string;
+}
 
 export interface Persona {
   id: string;
@@ -23,6 +31,18 @@ export interface Persona {
   avatarUrl?: string;
   focusColor: 'secondary' | 'error' | 'primary' | 'tertiary' | 'outline';
   selected?: boolean;
+  isCustom?: boolean;
+}
+
+export interface MemoryItem {
+  id: string;
+  topic: string;
+  date: string;
+  summary: string;
+  relevance: 'Critical' | 'High' | 'Medium' | 'Low';
+  industry?: string;
+  simulationId?: string;
+  createdAt?: number;
 }
 
 export interface AgentDebateMessage {
@@ -83,7 +103,7 @@ export interface RiskBreakdown {
 export interface ExecutiveReport {
   overallRiskScore: number;
   riskStatus: 'HIGH RISK' | 'MEDIUM RISK' | 'LOW RISK';
-  statusPill: string; // e.g. "PROCEED WITH CAUTION"
+  statusPill: string;
   statusPillColor: 'yellow' | 'red' | 'green';
   breakdown: RiskBreakdown;
   topRisks: RiskItem[];
@@ -105,6 +125,8 @@ export interface Simulation {
   activeAgentLabels: string[];
   riskScore: number;
   riskSeverity: 'high' | 'medium' | 'low';
+  engine?: 'gemini' | 'heuristic';
+  model?: string;
   messages: AgentDebateMessage[];
   sentiment: MarketSentiment;
   report: ExecutiveReport;

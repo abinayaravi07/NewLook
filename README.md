@@ -2,35 +2,49 @@
 
 ## AI Strategy Simulation Platform
 
-NewLook is a full-stack AI strategy simulation platform with login, per-user simulations, and executive board analysis.
+NewLook is a full-stack, real-time AI strategy simulation platform with authentication, persistent per-user workspaces, live multi-persona board debates (SSE streaming), interactive follow-up Q&A, market sentiment modeling, executive report exports (Markdown & JSON), custom board agents, and an organizational Memory Bank.
+
+## Features
+
+- **Real-Time AI Board Debate**: Watch CFO, Competitor CEO, Target Customer, CTO, Marketing Lead, Compliance Auditor, and custom agents critique your proposal live via Server-Sent Events (`/api/simulate-stream`).
+- **Interactive Follow-Up Q&A**: Challenge specific board members or ask follow-up questions directly in the debate stream (`/api/followup`).
+- **Market Sentiment & Executive Risk Reports**: Dynamic donut charts, risk breakdown matrices, top risk alerts, and downloadable `.md` executive briefs and `.json` reports.
+- **Persistent Memory Bank & Custom Agents**: Key strategic learnings from completed simulations are stored in the Memory Bank (`/api/memory`) and fed into future evaluations, alongside custom per-user board personas (`/api/personas`).
+- **Dual AI Engine**: Uses Google Gemini (`gemini-2.5-flash` / `gemini-2.5-pro`) when `GEMINI_API_KEY` is configured (or entered in Settings), with a built-in persona-aware heuristic fallback engine so the platform always runs reliably out of the box.
 
 ## Run Locally
 
-**Prerequisites:** Node.js
+**Prerequisites:** Node.js 20+
 
 1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+   ```bash
+   npm install
+   ```
+2. Optional: Copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` and `JWT_SECRET`.
+3. Run the development server (Express API + Vite HMR):
+   ```bash
+   npm run dev
+   ```
+4. Open `http://localhost:3000`.
+
+## Build, Test & Production Run
+
+```bash
+npm run lint     # TypeScript typecheck
+npm test         # Automated API & streaming integration tests
+npm run build    # Build production frontend to dist/
+npm start        # Run production Express server + built frontend
+```
 
 ## Deploy to Vercel
 
 1. Push this repository to GitHub.
 2. In Vercel, create a new project and import the GitHub repo.
-3. Set the environment variables in Vercel:
+3. Set environment variables in Vercel:
    - `GEMINI_API_KEY`
+   - `GEMINI_MODEL` (optional, defaults to `gemini-2.5-flash`)
    - `JWT_SECRET`
    - `NODE_ENV=production`
-4. Add a Redis storage integration in Vercel for persistent users and simulations.
-5. Set the build command to `npm run build`.
-6. Set the output directory to `dist`.
-7. Deploy.
-
-## One-Link Deployment
-
-After deployment, Vercel gives you one public URL. That is the link you can open from any device to use NewLook.
-
-## Notes
-
-- The demo experience is only available from the explicit Explore Demo button in the app.
+4. Add a Vercel KV / Upstash Redis storage integration (`KV_REST_API_URL` and `KV_REST_API_TOKEN`) for persistent users, simulations, personas, and memory records.
+5. Build Command: `npm run build` | Output Directory: `dist`.
+6. Deploy.

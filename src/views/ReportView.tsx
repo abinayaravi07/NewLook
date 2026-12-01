@@ -4,51 +4,119 @@ import { Simulation, ViewMode } from '../types';
 interface ReportViewProps {
   currentSimulation: Simulation | null;
   setView: (v: ViewMode) => void;
+  onRerunSimulation?: (sim: Simulation) => void;
 }
 
-export const ReportView: React.FC<ReportViewProps> = ({ currentSimulation, setView }) => {
+export const ReportView: React.FC<ReportViewProps> = ({
+  currentSimulation,
+  setView,
+  onRerunSimulation,
+}) => {
   const [isRationaleExpanded, setIsRationaleExpanded] = useState(false);
 
   const report = currentSimulation?.report || {
     overallRiskScore: 78,
-    riskStatus: 'HIGH RISK',
+    riskStatus: 'HIGH RISK' as const,
     statusPill: 'PROCEED WITH CAUTION',
-    statusPillColor: 'yellow',
+    statusPillColor: 'yellow' as const,
     breakdown: {
       competitionPct: 85,
       financialPct: 60,
       customerPct: 40,
       technicalPct: 30,
-      compliancePct: 25
+      compliancePct: 25,
     },
     topRisks: [
       {
         id: 'r1',
         title: 'Intense Competition',
         description: 'Market saturation indicates high probability of feature commoditization within 6 months.',
-        severity: 'high',
-        icon: 'warning'
+        severity: 'high' as const,
+        icon: 'warning',
       },
       {
         id: 'r2',
         title: 'Pricing Sensitivity',
         description: 'Target demographic shows 40% drop-off at proposed price point during simulated checkout.',
-        severity: 'medium',
-        icon: 'trending_down'
-      }
+        severity: 'medium' as const,
+        icon: 'trending_down',
+      },
     ],
     recommendation: '"Run a limited pilot with 50-100 users before full deployment."',
     confidenceLevelPct: 92,
-    rationale: 'Historical analog models in EdTech show that early user cohorts provide crucial telemetry on usage frequency and viral loop efficiency before scaling paid acquisition channels.'
+    rationale:
+      'Historical analog models show that early user cohorts provide crucial telemetry on usage frequency and viral loop efficiency before scaling paid acquisition channels.',
   };
 
-  const handleDownload = () => {
+  const scoreColorClass =
+    report.overallRiskScore >= 75
+      ? 'text-[#ffb4ab]'
+      : report.overallRiskScore >= 45
+      ? 'text-[#F59E0B]'
+      : 'text-[#10B981]';
+
+  const statusBadgeClass =
+    report.statusPillColor === 'red'
+      ? 'bg-[#93000a]/20 border-[#93000a]/50 text-[#ffb4ab]'
+      : report.statusPillColor === 'green'
+      ? 'bg-[#10B981]/20 border-[#10B981]/50 text-[#10B981]'
+      : 'bg-[#F59E0B]/20 border-[#F59E0B]/50 text-[#F59E0B]';
+
+  const handleDownloadJson = () => {
     const reportData = JSON.stringify(currentSimulation || report, null, 2);
     const blob = new Blob([reportData], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `NewLook_Executive_Report_${currentSimulation?.id || 'SIM-9482'}.json`;
+    a.download = `NewLook_Executive_Report_${currentSimulation?.id || 'SAMPLE'}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadMarkdown = () => {
+    const sim = currentSimulation;
+    const lines = [
+      `# NewLook Executive Strategy Report`,
+      ``,
+      `- **Simulation ID**: ${sim?.id || 'SAMPLE'}`,
+      `- **Title**: ${sim?.title || 'Sample Strategy Review'}`,
+      `- **Industry**: ${sim?.industry || 'SaaS'}`,
+      `- **Target Audience**: ${sim?.audience || 'General'}`,
+      `- **Goal**: ${sim?.goal || 'Growth'}`,
+      `- **Overall Risk Score**: ${report.overallRiskScore}/100 (${report.riskStatus})`,
+      `- **Verdict**: ${report.statusPill}`,
+      `- **Confidence Level**: ${report.confidenceLevelPct}%`,
+      ``,
+      `## Strategy Proposal`,
+      `${sim?.idea || 'N/A'}`,
+      ``,
+      `## Executive Recommendation`,
+      `${report.recommendation}`,
+      ``,
+      `### Rationale`,
+      `${report.rationale}`,
+      ``,
+      `## Risk Breakdown`,
+      `- Competition Threat: ${report.breakdown.competitionPct}%`,
+      `- Financial Sustainability: ${report.breakdown.financialPct}%`,
+      `- Customer Adoption Friction: ${report.breakdown.customerPct}%`,
+      `- Technical Complexity: ${report.breakdown.technicalPct}%`,
+      `- Regulatory Exposure: ${report.breakdown.compliancePct}%`,
+      ``,
+      `## Top Identified Risks`,
+      ...report.topRisks.map((r) => `- **${r.title}** (${r.severity.toUpperCase()}): ${r.description}`),
+      ``,
+      `## Board Debate Transcript`,
+      ...(sim?.messages || []).map((m) => `- **${m.agentName}** (${m.timeAgo}): ${m.message}`),
+    ];
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `NewLook_Executive_Brief_${sim?.id || 'SAMPLE'}.md`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -57,47 +125,65 @@ export const ReportView: React.FC<ReportViewProps> = ({ currentSimulation, setVi
 
   return (
     <div className="flex-1 lg:ml-[280px] pt-20 md:pt-24 pb-24 px-4 sm:px-6 md:px-8 max-w-6xl mx-auto w-full">
-      {/* Executive Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
           <div className="flex items-center gap-3 mb-1">
             <span className="font-mono text-xs text-[#c2c6d6]">
-              Simulation ID: {currentSimulation?.id || 'SIM-9482-B'}
+              Simulation ID: {currentSimulation?.id || 'SIM-SAMPLE'}
             </span>
             <span className="font-mono text-xs text-[#8c909f]">|</span>
-            <span className="font-mono text-xs text-[#8c909f]">Completed 2m ago</span>
+            <span className="font-mono text-xs text-[#8c909f]">
+              {currentSimulation?.date || 'Completed'}
+            </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#dfe2f3]">
-              Executive Report
-            </h1>
-            <span className="px-3 py-1 rounded-full bg-[#F59E0B]/20 border border-[#F59E0B]/50 text-[#F59E0B] font-mono text-xs font-semibold tracking-wider">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#dfe2f3]">Executive Report</h1>
+            <span className={`px-3 py-1 rounded-full border font-mono text-xs font-semibold tracking-wider ${statusBadgeClass}`}>
               {report.statusPill || 'PROCEED WITH CAUTION'}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 w-full md:w-auto">
+        <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
           <button
-            onClick={() => setView('sentiment')}
-            className="flex-1 md:flex-none px-4 py-2.5 rounded-lg border border-[#424754] text-[#dfe2f3] hover:bg-[#313442] font-mono text-xs uppercase cursor-pointer"
+            onClick={() => setView('live-simulation')}
+            className="px-3.5 py-2 rounded-lg border border-[#424754] text-[#dfe2f3] hover:bg-[#313442] font-mono text-xs uppercase cursor-pointer"
           >
-            Sentiment View
+            Debate
           </button>
           <button
-            onClick={handleDownload}
-            className="flex-1 md:flex-none bg-[#3B82F6] hover:bg-[#2563eb] text-white font-semibold text-xs px-5 py-2.5 rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_12px_rgba(59,130,246,0.4)]"
+            onClick={() => setView('sentiment')}
+            className="px-3.5 py-2 rounded-lg border border-[#424754] text-[#dfe2f3] hover:bg-[#313442] font-mono text-xs uppercase cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[16px]">download</span>
-            <span>Download Report</span>
+            Sentiment
+          </button>
+          {currentSimulation && onRerunSimulation && (
+            <button
+              onClick={() => onRerunSimulation(currentSimulation)}
+              className="px-3.5 py-2 rounded-lg border border-[#3B82F6]/50 text-[#adc6ff] hover:bg-[#3B82F6]/10 font-mono text-xs uppercase cursor-pointer"
+            >
+              Refine & Re-run
+            </button>
+          )}
+          <button
+            onClick={handleDownloadMarkdown}
+            className="px-3.5 py-2 rounded-lg border border-[#424754] text-[#dfe2f3] hover:bg-[#313442] font-mono text-xs uppercase cursor-pointer flex items-center gap-1.5"
+          >
+            <span className="material-symbols-outlined text-[15px]">description</span>
+            <span>Brief (.md)</span>
+          </button>
+          <button
+            onClick={handleDownloadJson}
+            className="bg-[#3B82F6] hover:bg-[#2563eb] text-white font-semibold text-xs px-4 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(59,130,246,0.4)]"
+          >
+            <span className="material-symbols-outlined text-[15px]">download</span>
+            <span>Export JSON</span>
           </button>
         </div>
       </div>
 
-      {/* Main Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Risk Score Card */}
         <div className="lg:col-span-5 bg-[#0a0e1a] border border-[#424754]/40 rounded-xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden shadow-lg">
           <div className="absolute top-0 right-0 w-32 h-32 bg-[#93000a]/10 rounded-full blur-2xl pointer-events-none" />
 
@@ -105,20 +191,11 @@ export const ReportView: React.FC<ReportViewProps> = ({ currentSimulation, setVi
             Overall Risk Score
           </h3>
 
-          {/* Gauge SVG */}
           <div className="relative w-48 h-48 mb-4">
             <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+              <circle className="text-[#313442]" cx="50" cy="50" r="40" fill="none" stroke="currentColor" strokeWidth="8" />
               <circle
-                className="text-[#313442]"
-                cx="50"
-                cy="50"
-                r="40"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="8"
-              />
-              <circle
-                className="text-[#ffb4ab]"
+                className={scoreColorClass}
                 cx="50"
                 cy="50"
                 r="40"
@@ -131,26 +208,32 @@ export const ReportView: React.FC<ReportViewProps> = ({ currentSimulation, setVi
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-4xl font-bold font-mono text-[#ffb4ab]">
+              <span className={`text-4xl font-bold font-mono ${scoreColorClass}`}>
                 {report.overallRiskScore}
               </span>
               <span className="text-xs font-mono text-[#8c909f]">/ 100</span>
             </div>
           </div>
 
-          <div className="px-3 py-1 rounded bg-[#93000a]/20 border border-[#93000a]/50 text-[#ffb4ab] font-mono text-xs font-bold uppercase tracking-wider">
-            {report.riskStatus || 'HIGH RISK'}
+          <div
+            className={`px-3 py-1 rounded border font-mono text-xs font-bold uppercase tracking-wider ${
+              report.overallRiskScore >= 75
+                ? 'bg-[#93000a]/20 border-[#93000a]/50 text-[#ffb4ab]'
+                : report.overallRiskScore >= 45
+                ? 'bg-[#F59E0B]/20 border-[#F59E0B]/50 text-[#F59E0B]'
+                : 'bg-[#10B981]/20 border-[#10B981]/50 text-[#10B981]'
+            }`}
+          >
+            {report.riskStatus}
           </div>
         </div>
 
-        {/* Risk Breakdown Matrix */}
         <div className="lg:col-span-7 bg-[#0a0e1a] border border-[#424754]/40 rounded-xl p-6 flex flex-col justify-between shadow-lg">
           <h3 className="font-mono text-xs text-[#c2c6d6] uppercase tracking-wider mb-6">
             Risk Breakdown Matrix
           </h3>
 
           <div className="flex flex-col gap-4">
-            {/* Competition */}
             <div>
               <div className="flex justify-between text-xs font-mono text-[#dfe2f3] mb-1">
                 <span>Competition Threat</span>
@@ -161,7 +244,6 @@ export const ReportView: React.FC<ReportViewProps> = ({ currentSimulation, setVi
               </div>
             </div>
 
-            {/* Financial */}
             <div>
               <div className="flex justify-between text-xs font-mono text-[#dfe2f3] mb-1">
                 <span>Financial Sustainability</span>
@@ -172,7 +254,6 @@ export const ReportView: React.FC<ReportViewProps> = ({ currentSimulation, setVi
               </div>
             </div>
 
-            {/* Customer Friction */}
             <div>
               <div className="flex justify-between text-xs font-mono text-[#dfe2f3] mb-1">
                 <span>Customer Adoption Friction</span>
@@ -183,7 +264,6 @@ export const ReportView: React.FC<ReportViewProps> = ({ currentSimulation, setVi
               </div>
             </div>
 
-            {/* Technical Feasibility */}
             <div>
               <div className="flex justify-between text-xs font-mono text-[#dfe2f3] mb-1">
                 <span>Technical Debt / Complexity</span>
@@ -194,20 +274,18 @@ export const ReportView: React.FC<ReportViewProps> = ({ currentSimulation, setVi
               </div>
             </div>
 
-            {/* Regulatory */}
             <div>
               <div className="flex justify-between text-xs font-mono text-[#dfe2f3] mb-1">
                 <span>Regulatory Exposure</span>
-                <span className="text-[#10B981]">{report.breakdown.compliancePct}%</span>
+                <span className="text-[#d0bcff]">{report.breakdown.compliancePct}%</span>
               </div>
               <div className="w-full h-2 bg-[#313442] rounded-full overflow-hidden">
-                <div className="h-full bg-[#10B981] rounded-full" style={{ width: `${report.breakdown.compliancePct}%` }} />
+                <div className="h-full bg-[#d0bcff] rounded-full" style={{ width: `${report.breakdown.compliancePct}%` }} />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Top Identified Risks */}
         <div className="lg:col-span-12 bg-[#0a0e1a] border border-[#424754]/40 rounded-xl p-6 shadow-lg">
           <h3 className="font-mono text-xs text-[#c2c6d6] uppercase tracking-wider mb-4 flex items-center gap-2">
             <span className="material-symbols-outlined text-[#ffb4ab] text-sm">report_problem</span>
@@ -231,7 +309,6 @@ export const ReportView: React.FC<ReportViewProps> = ({ currentSimulation, setVi
           </div>
         </div>
 
-        {/* AI Executive Recommendation */}
         <div className="lg:col-span-12 bg-gradient-to-r from-[#1b1f2c] to-[#0a0e1a] border border-[#3B82F6]/40 rounded-xl p-6 relative overflow-hidden shadow-xl">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
             <div className="flex items-center gap-2">
