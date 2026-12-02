@@ -44,7 +44,9 @@ npm start        # Run production Express server + built frontend
    - `GEMINI_API_KEY`
    - `GEMINI_MODEL` (optional, defaults to `gemini-2.5-flash`)
    - `JWT_SECRET`
+   - `SUPABASE_URL` (or `NEXT_PUBLIC_SUPABASE_URL`)
+   - `SUPABASE_SERVICE_ROLE_KEY` (server-side only, never expose to frontend)
    - `NODE_ENV=production`
-4. Add a Vercel KV / Upstash Redis storage integration (`KV_REST_API_URL` and `KV_REST_API_TOKEN`) for persistent users, simulations, personas, and memory records.
+4. In Supabase SQL Editor, run `supabase-schema.sql` from this repository to create the required tables.
 5. Build Command: `npm run build` | Output Directory: `dist`.
 6. Deploy.
