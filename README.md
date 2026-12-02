@@ -1,52 +1,84 @@
 # NewLook
 
-## AI Strategy Simulation Platform
+NewLook is a full-stack AI strategy simulation platform that helps founders and product teams stress-test ideas with a virtual executive board before going to market.
 
-NewLook is a full-stack, real-time AI strategy simulation platform with authentication, persistent per-user workspaces, live multi-persona board debates (SSE streaming), interactive follow-up Q&A, market sentiment modeling, executive report exports (Markdown & JSON), custom board agents, and an organizational Memory Bank.
+## Live Demo
 
-## Features
+### [Open Live Demo: new-look-hazel.vercel.app](https://new-look-hazel.vercel.app/)
 
-- **Real-Time AI Board Debate**: Watch CFO, Competitor CEO, Target Customer, CTO, Marketing Lead, Compliance Auditor, and custom agents critique your proposal live via Server-Sent Events (`/api/simulate-stream`).
-- **Interactive Follow-Up Q&A**: Challenge specific board members or ask follow-up questions directly in the debate stream (`/api/followup`).
-- **Market Sentiment & Executive Risk Reports**: Dynamic donut charts, risk breakdown matrices, top risk alerts, and downloadable `.md` executive briefs and `.json` reports.
-- **Persistent Memory Bank & Custom Agents**: Key strategic learnings from completed simulations are stored in the Memory Bank (`/api/memory`) and fed into future evaluations, alongside custom per-user board personas (`/api/personas`).
-- **Dual AI Engine**: Uses Google Gemini (`gemini-2.5-flash` / `gemini-2.5-pro`) when `GEMINI_API_KEY` is configured (or entered in Settings), with a built-in persona-aware heuristic fallback engine so the platform always runs reliably out of the box.
+[![Live Demo](https://img.shields.io/badge/Live-Demo-2563EB?style=for-the-badge&logo=vercel&logoColor=white)](https://new-look-hazel.vercel.app/)
+
+## Project Description
+
+The app combines a React + Vite frontend with an Express API backend to run real-time multi-persona AI simulations. Users can sign up, sign in, store simulations, keep custom personas, and build a memory bank of strategic learnings.
+
+## Key Features
+
+- Real-time AI board debate with Server-Sent Events streaming.
+- Interactive follow-up Q&A against simulation context.
+- Risk scoring, sentiment summaries, and executive-ready report outputs.
+- Per-user persistence for simulations, personas, and memory bank entries.
+- Secure authentication with bcrypt password hashing and JWT sessions.
+- Dual engine support: Gemini when configured, heuristic fallback when not.
+- Supabase PostgreSQL persistence in production with local JSON development fallback.
+
+## Technology Stack
+
+- Frontend: React 19, Vite 6, Tailwind CSS 4.
+- Backend: Node.js, Express, JWT, bcryptjs.
+- AI: Google Gemini API (`@google/genai`) with heuristic fallback.
+- Database: Supabase PostgreSQL (production).
+- Deployment: Vercel.
 
 ## Run Locally
 
-**Prerequisites:** Node.js 20+
+Prerequisites:
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Optional: Copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` and `JWT_SECRET`.
-3. Run the development server (Express API + Vite HMR):
-   ```bash
-   npm run dev
-   ```
-4. Open `http://localhost:3000`.
+- Node.js 20+
 
-## Build, Test & Production Run
+Steps:
+
+1. Install dependencies.
 
 ```bash
-npm run lint     # JavaScript syntax check
-npm test         # Automated API & streaming integration tests
-npm run build    # Build production frontend to dist/
-npm start        # Run production Express server + built frontend
+npm install
 ```
 
-## Deploy to Vercel
+2. Create local env file from the example.
 
-1. Push this repository to GitHub.
-2. In Vercel, create a new project and import the GitHub repo.
-3. Set environment variables in Vercel:
-   - `GEMINI_API_KEY`
-   - `GEMINI_MODEL` (optional, defaults to `gemini-2.5-flash`)
-   - `JWT_SECRET`
-   - `SUPABASE_URL` (or `NEXT_PUBLIC_SUPABASE_URL`)
-   - `SUPABASE_SERVICE_ROLE_KEY` (server-side only, never expose to frontend)
-   - `NODE_ENV=production`
-4. In Supabase SQL Editor, run `supabase-schema.sql` from this repository to create the required tables.
-5. Build Command: `npm run build` | Output Directory: `dist`.
-6. Deploy.
+```bash
+# macOS/Linux
+cp .env.example .env.local
+
+# Windows (PowerShell)
+Copy-Item .env.example .env.local
+```
+
+3. Configure only the values you need for local development.
+
+- Required for auth: `JWT_SECRET`
+- Optional for Gemini responses: `GEMINI_API_KEY`
+- Optional for Supabase-backed local testing: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
+
+4. Start the app.
+
+```bash
+npm run dev
+```
+
+5. Open `http://localhost:3000`.
+
+## Validation Commands
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+## Production Notes
+
+- Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in Vercel.
+- Never expose `SUPABASE_SERVICE_ROLE_KEY` in frontend code.
+- Run `supabase-schema.sql` in Supabase SQL Editor before first production use.
+- Keep `.env*` files out of git; `.env.example` is safe to commit.

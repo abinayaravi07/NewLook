@@ -44,6 +44,14 @@ const TopAppBar = ({
   >
               Solutions
             </button>
+            <a
+    href="https://new-look-hazel.vercel.app/"
+    target="_blank"
+    rel="noreferrer"
+    className="text-[#adc6ff] hover:text-white transition-colors text-sm font-semibold"
+  >
+              Live Demo
+            </a>
             <button
     onClick={() => setView("login")}
     className="text-[#c2c6d6] hover:text-white transition-colors text-sm font-medium cursor-pointer"
@@ -136,6 +144,15 @@ const TopAppBar = ({
   >
             Log in
           </button>
+          <a
+    href="https://new-look-hazel.vercel.app/"
+    target="_blank"
+    rel="noreferrer"
+    onClick={() => setMobileMenuOpen(false)}
+    className="text-left text-sm text-[#adc6ff] hover:text-white py-1.5 font-semibold"
+  >
+            Live Demo
+          </a>
           <button
     onClick={() => {
       setMobileMenuOpen(false);

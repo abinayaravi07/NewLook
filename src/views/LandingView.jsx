@@ -53,6 +53,16 @@ const LandingView = ({
               <span className="material-symbols-outlined text-[20px]">play_circle</span>
               <span>Explore Demo</span>
             </button>
+
+            <a
+    href="https://new-look-hazel.vercel.app/"
+    target="_blank"
+    rel="noreferrer"
+    className="w-full sm:w-auto glass-panel px-8 py-3.5 rounded-lg font-semibold text-base text-[#dfe2f3] hover:bg-[#313442]/50 transition-all flex items-center justify-center gap-2 active:scale-95 duration-150 border border-[#424754]/50"
+  >
+              <span className="material-symbols-outlined text-[20px]">open_in_new</span>
+              <span>Live Demo</span>
+            </a>
           </div>
         </div>
 
